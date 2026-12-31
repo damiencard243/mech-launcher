@@ -1,0 +1,31 @@
+# Makes a release out of the locked files that arrive on the branch "incoming", then removes the branches they came on.
+name: Release
+on:
+  push:
+    branches: [incoming]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put it together and check it
+        working-directory: files
+        run: |
+          VERSION=$(cat VERSION); [[ $VERSION =~ ^[0-9]+(\.[0-9]+)+$ ]]; echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          cat game.pack.* > game.pack; sha256sum -c SHA256SUMS
+      - name: Release
+        working-directory: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # A draft first: nobody sees the version before all of it is there.
+          gh release delete "v$VERSION" --yes --cleanup-tag 2> /dev/null || true
+          gh release create "v$VERSION" --target main --draft --title "$VERSION" --notes "Get Launcher.exe. It fetches the rest and keeps it up to date. You need a code from dclol." latest.json game.index game.pack Launcher.exe
+          gh release edit "v$VERSION" --draft=false --latest
+      - name: Tidy up
+        run: git push origin --delete incoming carry
