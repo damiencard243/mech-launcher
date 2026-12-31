@@ -25,7 +25,7 @@ jobs:
         run: |
           # A draft first: nobody sees the version before all of it is there.
           gh release delete "v$VERSION" --yes --cleanup-tag 2> /dev/null || true
-          gh release create "v$VERSION" --target main --draft --title "$VERSION" --notes "Get Launcher.exe. It fetches the rest and keeps it up to date. You need a code from dclol." latest.json game.index game.pack Launcher.exe
+          gh release create "v$VERSION" --target main --draft --title "$VERSION" --notes "The game, locked. The launcher opens it for accounts that have it." latest.json game.index game.pack Launcher.exe
           gh release edit "v$VERSION" --draft=false --latest
       - name: Tidy up
         run: git push origin --delete incoming carry
