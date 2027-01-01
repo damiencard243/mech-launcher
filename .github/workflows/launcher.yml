@@ -1,0 +1,24 @@
+# Puts a launcher up by itself, as a zip, when it arrives on the branch "launcher". The newest version of the game stays the latest release.
+name: Launcher
+on:
+  push:
+    branches: [launcher]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  launcher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check it and make the release
+        working-directory: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          NUMBER=$(cat NUMBER); [[ $NUMBER =~ ^[0-9]+$ ]]; sha256sum -c SHA256SUMS
+          gh release create "launcher-$NUMBER" --target main --latest=false --title "Launcher $NUMBER" --notes "The launcher of ALMG. Unzip it and open Launcher." ALMG-Launcher.zip
+      - name: Tidy up
+        run: git push origin --delete launcher
